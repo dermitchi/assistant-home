@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mitarbeiter · Assistant Home</title>
+<link rel="icon" href="logo.svg">
+<style>
+:root {
+  --blau: #3dbcf3; --blau-tief: #0a7cc2; --blau-hell: #eaf7fe;
+  --text: #1d1d1f; --text-2: #6e6e73; --linie: rgba(0,0,0,.08); --flaeche: #f5f5f7;
+  --feder: cubic-bezier(.22,1,.36,1);
+  --neu: #0a7cc2; --in_bearbeitung: #ff9500; --termin: #5856d6; --erledigt: #34c759;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 100%/1.5 -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--text); background: var(--flaeche); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+[hidden] { display: none !important; }
+a { color: var(--blau-tief); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid rgba(61,188,243,.55); outline-offset: 2px; }
+.ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; padding: .7em 1.2em; border: 0; border-radius: 999px; cursor: pointer; font-weight: 600; background: var(--blau-tief); color: #fff; transition: transform .1s ease-out, background-color .2s; -webkit-tap-highlight-color: transparent; }
+.btn:hover { background: #086aa7; }
+.btn:active { transform: scale(.96); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.hell { background: #e9ebee; color: var(--text); }
+.btn.hell:hover { background: #dfe2e6; }
+.btn.rot { background: none; color: #d70015; padding-inline: .2em; }
+.btn.rot.sicher { background: #ff3b30; color: #fff; padding-inline: 1.2em; }
+input, select, textarea { font: inherit; font-size: 1rem; color: var(--text); width: 100%; padding: .75rem .9rem; border: 1px solid #d2d2d7; border-radius: 12px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blau); box-shadow: 0 0 0 4px rgba(61,188,243,.18); }
+
+/* ---------- Login ---------- */
+.login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 2rem; background: radial-gradient(circle at 50% 30%, #eaf7fe, #f5f5f7 60%); }
+.login { width: min(400px, 100%); padding: 2.4rem 2.2rem 2rem; border-radius: 28px; background: #fff; box-shadow: 0 30px 70px -30px rgba(10,60,100,.35); text-align: center; }
+.login svg.logo { width: 56px; height: 50px; margin: 0 auto 1rem; }
+.login h1 { font-size: 1.6rem; letter-spacing: -.025em; }
+.login p { color: var(--text-2); margin: .3rem 0 1.6rem; font-size: .95rem; }
+.login form { display: grid; gap: .8rem; text-align: left; }
+.login label { font-size: .85rem; font-weight: 600; }
+.login .btn { margin-top: .4rem; padding-block: .9em; }
+.login-fehler { color: #d70015; font-size: .9rem; text-align: center; min-height: 1.3em; }
+.wackeln { animation: wackeln .4s var(--feder); }
+@keyframes wackeln { 25% { transform: translateX(-8px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+.zurueck { display: inline-block; margin-top: 1.4rem; font-size: .9rem; }
+
+/* ---------- Kopf ---------- */
+.kopf { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.75); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 1px 0 var(--linie); }
+.kopf .wrap { display: flex; align-items: center; gap: 1rem; height: 56px; }
+.marke { display: flex; align-items: center; gap: .55rem; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+.marke svg { width: 28px; height: 25px; }
+.marke small { font-weight: 500; color: var(--text-2); font-size: .9rem; }
+.kopf .rechts { margin-left: auto; display: flex; align-items: center; gap: 1rem; font-size: .9rem; }
+.ich { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.ich .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; color: #fff; background: linear-gradient(135deg, var(--blau), var(--blau-tief)); }
+.kopf .btn { padding: .45em 1em; font-size: .85rem; }
+
+.wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; }
+main { padding: 2.2rem 0 3rem; }
+h1.titel { font-size: clamp(2rem, 4vw, 2.6rem); letter-spacing: -.03em; line-height: 1.1; }
+.unter { color: var(--text-2); margin-top: .3rem; font-size: .95rem; }
+
+/* ---------- Zahlen ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin: 1.6rem 0 1.4rem; }
+.stat { text-align: left; border: 0; cursor: pointer; padding: 1.1rem 1.2rem; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.04); transition: transform .1s ease-out, box-shadow .25s; position: relative; }
+.stat:active { transform: scale(.97); }
+.stat b { display: block; font-size: 2rem; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .85rem; color: var(--text-2); display: flex; align-items: center; gap: .4rem; }
+.stat span i { width: 9px; height: 9px; border-radius: 50%; background: var(--farbe); }
+.stat.aktiv { box-shadow: 0 0 0 2px var(--farbe), 0 10px 24px -14px rgba(0,0,0,.25); }
+
+/* ---------- Werkzeugleiste ---------- */
+.werkzeug { display: flex; gap: .8rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+.segment { display: flex; padding: 3px; border-radius: 11px; background: #e3e5e8; }
+.segment button { border: 0; background: none; cursor: pointer; padding: .42em .9em; border-radius: 8px; font-size: .88rem; font-weight: 600; color: var(--text-2); transition: background-color .25s, color .25s, box-shadow .25s; white-space: nowrap; }
+.segment button.aktiv { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.suche { position: relative; flex: 1; min-width: 200px; max-width: 360px; margin-left: auto; }
+.suche input { padding-left: 2.3rem; border-radius: 11px; background: #fff; }
+.suche .ico { position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); color: var(--text-2); }
+
+/* ---------- Liste + Detail ---------- */
+.split { display: grid; grid-template-columns: 380px 1fr; gap: 1rem; align-items: start; }
+.liste { list-style: none; display: grid; gap: .5rem; max-height: calc(100vh - 200px); overflow: auto; padding: 2px; position: sticky; top: 72px; }
+.eintrag { width: 100%; text-align: left; border: 0; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: .15rem .8rem; padding: .95rem 1.05rem; border-radius: 16px; background: #fff; transition: background-color .2s, box-shadow .2s, transform .1s ease-out; position: relative; }
+.eintrag:active { transform: scale(.985); }
+.eintrag:hover { background: #fbfbfd; }
+.eintrag.gewaehlt { box-shadow: 0 0 0 2px var(--blau-tief); }
+.eintrag b { font-size: 1rem; letter-spacing: -.01em; }
+.eintrag .zeit { font-size: .78rem; color: var(--text-2); text-align: right; }
+.eintrag .vorschau { grid-column: 1 / -1; font-size: .86rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eintrag .meta { grid-column: 1 / -1; display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .35rem; }
+.eintrag.frisch { animation: frisch 1.4s var(--feder); }
+@keyframes frisch { 0% { background: #dff3fd; } 100% { background: #fff; } }
+.pille { display: inline-flex; align-items: center; gap: .35em; padding: .18em .65em; border-radius: 999px; font-size: .75rem; font-weight: 600; background: #f0f1f3; color: var(--text-2); }
+.pille.status { color: var(--farbe); background: color-mix(in srgb, var(--farbe) 12%, white); }
+.pille.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--farbe); }
+.leer { padding: 2.5rem 1rem; text-align: center; color: var(--text-2); background: #fff; border-radius: 16px; }
+
+.detail { background: #fff; border-radius: 22px; padding: 1.8rem 2rem 2rem; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 20px 50px -30px rgba(0,0,0,.18); min-height: 420px; }
+.detail .leer { background: none; padding-top: 8rem; }
+.d-kopf { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.d-kopf h2 { font-size: 1.75rem; letter-spacing: -.03em; line-height: 1.15; }
+.d-kopf .unter { margin-top: .15rem; }
+.d-raster { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: 1.4rem 0; }
+.d-feld { padding: .8rem 1rem; border-radius: 14px; background: var(--flaeche); min-width: 0; }
+.d-feld small { display: block; font-size: .75rem; color: var(--text-2); font-weight: 600; }
+.d-feld b, .d-feld a { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.d-themen { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .3rem; }
+.d-themen span { padding: .2em .7em; border-radius: 999px; background: var(--blau-hell); color: var(--blau-tief); font-size: .8rem; font-weight: 600; }
+.abschnitt { margin-top: 1.5rem; }
+.abschnitt h3 { font-size: .8rem; font-weight: 650; color: var(--text-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: .6rem; }
+.nachricht { padding: 1rem 1.1rem; border-radius: 14px; background: var(--flaeche); white-space: pre-wrap; overflow-wrap: anywhere; }
+.nachricht.ohne { color: var(--text-2); font-style: italic; }
+.d-steuer { display: grid; grid-template-columns: 1fr 240px; gap: 1rem; align-items: end; }
+.status-wahl { display: grid; grid-template-columns: repeat(4, 1fr); padding: 3px; border-radius: 12px; background: #e9ebee; }
+.status-wahl button { border: 0; background: none; cursor: pointer; padding: .55em .4em; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--text-2); transition: background-color .25s, color .25s, box-shadow .25s; display: flex; align-items: center; justify-content: center; gap: .4em; }
+.status-wahl button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--farbe); opacity: .5; }
+.status-wahl button.aktiv { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.status-wahl button.aktiv::before { opacity: 1; }
+.notizen { list-style: none; display: grid; gap: .6rem; margin-bottom: .8rem; }
+.notiz { display: grid; grid-template-columns: 30px 1fr; gap: .7rem; }
+.notiz .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--blau), var(--blau-tief)); }
+.notiz div { padding: .65rem .9rem; border-radius: 4px 14px 14px 14px; background: var(--flaeche); }
+.notiz small { display: block; font-size: .75rem; color: var(--text-2); }
+.notiz p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notiz-eingabe { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: end; }
+.notiz-eingabe textarea { min-height: 48px; height: 48px; resize: vertical; }
+.d-fuss { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--linie); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--text-2); }
+
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translate(-50%, calc(100% + 40px)); opacity: 0; padding: .8rem 1.2rem; border-radius: 16px; background: rgba(29,29,31,.88); color: #fff; font-size: .92rem; font-weight: 600; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 14px 36px -12px rgba(0,0,0,.4); transition: transform .5s var(--feder), opacity .3s; }
+.toast.an { transform: translate(-50%, 0); opacity: 1; }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .liste { position: static; max-height: none; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .d-raster, .d-steuer { grid-template-columns: 1fr; }
+  .detail { padding: 1.4rem; }
+  .split.zeigt-detail .liste { display: none; }
+  .split:not(.zeigt-detail) .detail { display: none; }
+}
+@media (max-width: 600px) { .kopf .name-text, .kopf .zur-seite, .marke small { display: none; } .marke { white-space: nowrap; } .segment { overflow-x: auto; max-width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .wackeln, .eintrag.frisch { animation: none; } .toast { transition: opacity .2s; } }
+@media (prefers-reduced-transparency: reduce) { .kopf, .toast { background: #fff; color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 28 25">
+    <path d="M14 2.2 2.6 12.4h2.6V22.6a1.4 1.4 0 0 0 1.4 1.4h14.8a1.4 1.4 0 0 0 1.4-1.4V12.4h2.6Z" fill="#3dbcf3" stroke="#3dbcf3" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="14" cy="19.6" r="1.7" fill="#fff"/>
+    <path d="M10.6 16.4a4.8 4.8 0 0 1 6.8 0M8.1 13.9a8.3 8.3 0 0 1 11.8 0" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginSeite" hidden>
+  <div class="login" id="loginKarte">
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <h1>Mitarbeiter-Login</h1>
+    <p>Assistant Home · interner Bereich</p>
+    <form id="loginForm">
+      <label for="benutzer">Benutzername</label>
+      <input id="benutzer" autocomplete="username" autocapitalize="off" required>
+      <label for="passwort">Passwort</label>
+      <input id="passwort" type="password" autocomplete="current-password" required>
+      <p class="login-fehler" id="loginFehler" role="alert"></p>
+      <button class="btn" type="submit" id="loginKnopf">Anmelden</button>
+    </form>
+    <a class="zurueck" href="/">‹ Zurück zur Website</a>
+  </div>
+</div>
+
+<!-- BEREICH -->
+<div id="bereich" hidden>
+  <header class="kopf">
+    <div class="wrap">
+      <a class="marke" href="/admin.html"><svg aria-hidden="true"><use href="#logo"/></svg>Assistant Home <small>Mitarbeiter</small></a>
+      <div class="rechts">
+        <a class="zur-seite" href="/" target="_blank">Website ansehen ↗</a>
+        <span class="ich"><span class="av" id="ichAv"></span><span class="name-text" id="ichName"></span></span>
+        <button class="btn hell" id="abmelden">Abmelden</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1 class="titel">Anfragen</h1>
+    <p class="unter" id="unter">Wird geladen …</p>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="werkzeug">
+      <div class="segment" id="filter" role="tablist" aria-label="Nach Status filtern"></div>
+      <label class="suche"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="suche" type="search" placeholder="Name, Kontakt, Nachricht …" aria-label="Anfragen durchsuchen"></label>
+    </div>
+
+    <div class="split" id="split">
+      <ul class="liste" id="liste" aria-label="Anfragen"></ul>
+      <section class="detail" id="detail" aria-live="polite"><p class="leer">Wähle links eine Anfrage aus.</p></section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const STATUS = { neu: 'Neu', in_bearbeitung: 'In Bearbeitung', termin: 'Termin', erledigt: 'Erledigt' };
+let anfragen = [], mitarbeiter = [], ich = null, filter = 'alle', gewaehlt = null, bekannteIds = null;
+
+// Kleiner DOM-Helfer: Inhalte immer als Text, nie als HTML (Anfragen kommen von außen)
+function el(tag, eig = {}, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(eig)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.setAttribute('style', v);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kinder.flat()) if (k != null && k !== false) e.append(k);
+  return e;
+}
+const initialen = n => (n || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const nameVon = b => (mitarbeiter.find(m => m.benutzer === b) || {}).name || b;
+function wann(iso) {
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (s < 60) return 'gerade eben';
+  if (s < 3600) return `vor ${Math.floor(s / 60)} Min.`;
+  if (s < 86400 && d.getDate() === new Date().getDate()) return `heute, ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+}
+let toastZeit;
+function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.classList.add('an'); clearTimeout(toastZeit); toastZeit = setTimeout(() => e.classList.remove('an'), 2800); }
+
+async function api(pfad, daten) {
+  const r = await fetch(pfad, daten === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten) });
+  if (r.status === 401 && pfad !== '/api/login') { zeigeLogin(); throw new Error('abgemeldet'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.fehler || 'Fehler');
+  return j;
+}
+
+// ---------- Login ----------
+function zeigeLogin() {
+  document.getElementById('bereich').hidden = true;
+  document.getElementById('loginSeite').hidden = false;
+  document.getElementById('benutzer').focus();
+}
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const knopf = document.getElementById('loginKnopf'), fehler = document.getElementById('loginFehler');
+  knopf.disabled = true; fehler.textContent = '';
+  try {
+    await api('/api/login', { benutzer: document.getElementById('benutzer').value, passwort: document.getElementById('passwort').value });
+    document.getElementById('passwort').value = '';
+    await start();
+  } catch (err) {
+    fehler.textContent = err.message;
+    const k = document.getElementById('loginKarte'); k.classList.remove('wackeln'); void k.offsetWidth; k.classList.add('wackeln');
+    document.getElementById('passwort').select();
+  } finally { knopf.disabled = false; }
+});
+document.getElementById('abmelden').addEventListener('click', async () => { await api('/api/logout', {}).catch(() => {}); ich = null; zeigeLogin(); });
+
+// ---------- Bereich ----------
+async function start() {
+  ich = await api('/api/ich');
+  mitarbeiter = await api('/api/mitarbeiter');
+  document.getElementById('loginSeite').hidden = true;
+  document.getElementById('bereich').hidden = false;
+  document.getElementById('ichAv').textContent = initialen(ich.name);
+  document.getElementById('ichName').textContent = ich.name;
+  bekannteIds = null;
+  await laden();
+}
+async function laden() {
+  const neu = await api('/api/anfragen');
+  if (bekannteIds) {
+    const frisch = neu.filter(a => !bekannteIds.has(a.id));
+    if (frisch.length) toast(frisch.length === 1 ? `Neue Anfrage von ${frisch[0].name}` : `${frisch.length} neue Anfragen`);
+    neu.forEach(a => a._frisch = !bekannteIds.has(a.id));
+  }
+  bekannteIds = new Set(neu.map(a => a.id));
+  anfragen = neu;
+  zeichne();
+}
+setInterval(() => { if (ich && !document.hidden) laden().catch(() => {}); }, 8000);
+
+function zeichne() {
+  const zahl = s => anfragen.filter(a => a.status === s).length;
+  const offen = zahl('neu');
+  document.getElementById('unter').textContent = `Hallo ${ich.name.split(' ')[0]}! ${offen ? `${offen} neue ${offen === 1 ? 'Anfrage wartet' : 'Anfragen warten'} auf dich.` : 'Keine neuen Anfragen.'}`;
+  // Zahlen
+  const stats = document.getElementById('stats'); stats.replaceChildren();
+  for (const [s, t] of Object.entries(STATUS)) {
+    stats.append(el('button', { class: 'stat' + (filter === s ? ' aktiv' : ''), style: `--farbe: var(--${s})`, onclick: () => setzeFilter(filter === s ? 'alle' : s) },
+      el('b', {}, String(zahl(s))), el('span', {}, el('i'), t)));
+  }
+  // Filter
+  const seg = document.getElementById('filter'); seg.replaceChildren();
+  for (const [s, t] of [['alle', 'Alle'], ...Object.entries(STATUS)]) {
+    seg.append(el('button', { class: filter === s ? 'aktiv' : '', role: 'tab', 'aria-selected': filter === s ? 'true' : 'false', onclick: () => setzeFilter(s) }, t));
+  }
+  // Liste
+  const q = document.getElementById('suche').value.trim().toLowerCase();
+  const sicht = anfragen.filter(a => (filter === 'alle' || a.status === filter) &&
+    (!q || [a.name, a.kontakt, a.nachricht, a.paket, ...(a.themen || [])].join(' ').toLowerCase().includes(q)));
+  const liste = document.getElementById('liste'); liste.replaceChildren();
+  if (!sicht.length) liste.append(el('li', { class: 'leer' }, q ? 'Nichts gefunden.' : 'Keine Anfragen in dieser Ansicht.'));
+  for (const a of sicht) {
+    liste.append(el('li', {}, el('button', { class: 'eintrag' + (a.id === gewaehlt ? ' gewaehlt' : '') + (a._frisch ? ' frisch' : ''), onclick: () => waehle(a.id) },
+      el('b', {}, a.name), el('span', { class: 'zeit' }, wann(a.datum)),
+      el('span', { class: 'vorschau' }, a.nachricht || a.kontakt),
+      el('span', { class: 'meta' },
+        el('span', { class: 'pille status', style: `--farbe: var(--${a.status})` }, STATUS[a.status]),
+        a.paket && el('span', { class: 'pille' }, a.paket),
+        a.zustaendig && el('span', { class: 'pille' }, initialen(nameVon(a.zustaendig)) + ' · ' + nameVon(a.zustaendig).split(' ')[0])))));
+  }
+  // Beim Tippen einer Notiz oder Auswahl nicht dazwischenfunken
+  const fokus = document.activeElement;
+  if (!(document.getElementById('detail').contains(fokus) && /TEXTAREA|SELECT/.test(fokus.tagName))) zeichneDetail();
+}
+function setzeFilter(s) { filter = s; zeichne(); }
+document.getElementById('suche').addEventListener('input', zeichne);
+function waehle(id) {
+  gewaehlt = id;
+  document.getElementById('split').classList.add('zeigt-detail');
+  zeichne();
+  if (innerWidth <= 900) scrollTo({ top: 0 });
+}
+
+function zeichneDetail() {
+  const box = document.getElementById('detail');
+  const a = anfragen.find(x => x.id === gewaehlt);
+  if (!a) { box.replaceChildren(el('p', { class: 'leer' }, 'Wähle links eine Anfrage aus.')); return; }
+  // Laufende Eingabe nicht durch das automatische Neuladen verlieren
+  const alteNotiz = box.querySelector('textarea')?.value || '';
+  const kontaktLink = a.kontakt.includes('@') ? 'mailto:' + a.kontakt : 'tel:' + a.kontakt.replace(/[^\d+]/g, '');
+  const statusWahl = el('div', { class: 'status-wahl', role: 'radiogroup', 'aria-label': 'Status' },
+    Object.entries(STATUS).map(([s, t]) => el('button', { class: a.status === s ? 'aktiv' : '', role: 'radio', 'aria-checked': a.status === s ? 'true' : 'false', style: `--farbe: var(--${s})`, onclick: () => aendere(a, { status: s }, `Status: ${t}`) }, t)));
+  const zust = el('select', { 'aria-label': 'Zuständig', onchange: e => aendere(a, { zustaendig: e.target.value }, e.target.value ? `Zuständig: ${nameVon(e.target.value)}` : 'Niemand zuständig') },
+    el('option', { value: '' }, '– niemand –'),
+    mitarbeiter.map(m => el('option', { value: m.benutzer, selected: a.zustaendig === m.benutzer }, m.name)));
+  const notizFeld = el('textarea', { placeholder: 'Notiz hinzufügen, z. B. „Termin Do 11:30 vereinbart“', 'aria-label': 'Neue Notiz' });
+  notizFeld.value = alteNotiz;
+  const loeschen = el('button', { class: 'btn rot', onclick: e => {
+    const b = e.currentTarget;
+    if (!b.classList.contains('sicher')) { b.classList.add('sicher'); b.textContent = 'Wirklich löschen?'; setTimeout(() => { b.classList.remove('sicher'); b.textContent = 'Anfrage löschen'; }, 4000); return; }
+    api(`/api/anfragen/${a.id}/loeschen`, {}).then(() => { toast(`Anfrage von ${a.name} gelöscht`); gewaehlt = null; document.getElementById('split').classList.remove('zeigt-detail'); return laden(); }).catch(err => toast(err.message));
+  } }, 'Anfrage löschen');
+
+  box.replaceChildren(
+    el('div', { class: 'd-kopf' },
+      el('div', {}, el('h2', {}, a.name), el('p', { class: 'unter' }, 'Eingegangen ' + wann(a.datum))),
+      el('span', { class: 'pille status', style: `--farbe: var(--${a.status})` }, STATUS[a.status])),
+    el('div', { class: 'd-raster' },
+      el('div', { class: 'd-feld' }, el('small', {}, 'Kontakt'), el('a', { href: kontaktLink }, a.kontakt)),
+      el('div', { class: 'd-feld' }, el('small', {}, 'Paket'), el('b', {}, a.paket || '–')),
+      el('div', { class: 'd-feld' }, el('small', {}, 'Wünsche'), a.themen?.length ? el('div', { class: 'd-themen' }, a.themen.map(t => el('span', {}, t))) : el('b', {}, '–'))),
+    el('div', { class: 'abschnitt' }, el('h3', {}, 'Nachricht'), el('p', { class: 'nachricht' + (a.nachricht ? '' : ' ohne') }, a.nachricht || 'Keine Nachricht.')),
+    el('div', { class: 'abschnitt d-steuer' },
+      el('div', {}, el('h3', {}, 'Status'), statusWahl),
+      el('div', {}, el('h3', {}, 'Zuständig'), zust)),
+    el('div', { class: 'abschnitt' }, el('h3', {}, 'Notizen'),
+      el('ul', { class: 'notizen' }, (a.notizen || []).map(n => el('li', { class: 'notiz' },
+        el('span', { class: 'av' }, initialen(nameVon(n.von))),
+        el('div', {}, el('small', {}, `${nameVon(n.von)} · ${wann(n.zeit)}`), el('p', {}, n.text))))),
+      el('div', { class: 'notiz-eingabe' }, notizFeld,
+        el('button', { class: 'btn', onclick: () => { const t = notizFeld.value.trim(); if (t) { notizFeld.value = ''; aendere(a, { notiz: t }, 'Notiz gespeichert'); } } }, 'Speichern'))),
+    el('div', { class: 'd-fuss' },
+      el('span', {}, innerWidth <= 900 ? el('button', { class: 'btn hell', onclick: () => { document.getElementById('split').classList.remove('zeigt-detail'); } }, '‹ Alle Anfragen') : `Nr. ${a.id}`),
+      loeschen)
+  );
+}
+async function aendere(a, aenderung, meldung) {
+  try {
+    const neu = await api(`/api/anfragen/${a.id}`, aenderung);
+    Object.assign(a, neu);
+    zeichne(); toast(meldung);
+  } catch (err) { toast(err.message); }
+}
+
+const VORSCHAU = location.hostname.endsWith('github.io'); // GitHub Pages: nur Anzeige, kein Server
+if (VORSCHAU) {
+  zeigeLogin();
+  document.querySelector('.login p').textContent = 'Der Mitarbeiter-Bereich läuft nur mit dem eigenen Server (server.py), nicht in dieser Vorschau.';
+  document.getElementById('loginForm').hidden = true;
+} else start().catch(() => zeigeLogin());
+</script>
+</body>
+</html>

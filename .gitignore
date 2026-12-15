@@ -1,0 +1,7 @@
+# Nur Website + Server ins Repo, keine Daten, Zugänge oder Videoprojekt
+/*
+!/server.py
+!/website/
+!/README.md
+!/.github/
+!/.gitignore
